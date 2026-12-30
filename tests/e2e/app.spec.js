@@ -1,12 +1,12 @@
 import {test,expect} from '@playwright/test'
 test('demo, responsive screens and personal workflow',async({page:p})=>{
-let errors=[]
+p.setDefaultTimeout(10000);let errors=[]
 p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
 p.on('console',m=>{if(['error','warning'].includes(m.type()))console.log(m.text().slice(0,160))})
 const click=name=>p.getByText(name,{exact:true}).first().click({timeout:8000})
 const label=name=>p.getByLabel(name,{exact:true})
 async function shot(name){
-await p.waitForTimeout(500)
+await p.mouse.move(0,0);await p.waitForTimeout(500)
 await p.screenshot({path:'docs/screenshots/'+name+'.png',animations:'disabled'})
 }
 async function widths(name){
@@ -24,7 +24,7 @@ await expect(p.getByText(/Welcome back,/)).toBeVisible({timeout:15000})
 await widths('dashboard');await shot('dashboard')
 for(let [slug,name] of [['plans','subscriptions'],['leaks','leaks'],['simulate','simulator'],['calendar','calendar'],['usage','usage'],['settings','settings']]){
 await p.locator('aside a[href="/app/'+slug+'"]').click()
-if(slug==='simulate'){await click('Select recommended');await expect(p.getByText('0% reduction',{exact:true})).toHaveCount(0);await expect(p.getByRole('checkbox').first()).toBeChecked()}
+if(slug==='simulate'){await click('Select recommended');await expect(p.locator('input:checked').first()).toBeVisible();await expect(p.getByText(/ · [1-9][0-9]*% reduction/)).toBeVisible()}
 await widths(name);await shot(name)
 }
 await click('Logout')
@@ -34,7 +34,7 @@ let email='test'+Date.now()+'@example.com'
 async function credentials(){await label('Email').fill(email);await p.locator('input[name=password]').fill('only-for-test')}
 await label('Full name').fill('QA Tester');await credentials();await click('Create account')
 await click('Logout');await credentials();await click('Sign in')
-await click('Add subscription');await label('Service name').fill('Netflix');await label('Amount (₹)').fill('450');await click('Save subscription')
+await click('Add subscription');await p.getByRole('combobox',{name:'Service name'}).fill('Netflix');await label('Amount (₹)').fill('450');await click('Save subscription')
 await expect(p.getByRole('dialog')).toHaveCount(0)
 await click('My Subscriptions');await click('Edit');await label('Amount (₹)').fill('500');await click('Save subscription')
 await click('Mark used');await expect(p.getByText('₹500 per use')).toBeVisible()
@@ -42,3 +42,5 @@ await click('Delete');await click('Confirm');await expect(p.getByText(/No matchi
 await p.setViewportSize({width:360,height:800});await label('Menu').click();await click('Logout')
 expect(errors).toEqual([])
 })
+
+

@@ -20,9 +20,10 @@ useEffect(()=>{ref.current.showModal()},[])
 return <dialog ref={ref} aria-label={title} onCancel={close}><header><h2>{title}</h2><button aria-label="Close" onClick={close}><X/></button></header>{children}</dialog>
 }
 export function Mark({name}){
-let [bg,fg,label]=({Netflix:['#18181b','#ff283b','N'],Spotify:['#1ed760','#092a15','≋'],'YouTube Premium':['#f01b2d','white','▶'],Canva:['#0891b2','white','C'],ChatGPT:['#111827','white','✳'],'Amazon Prime':['#1473be','white','a'],Notion:['#fff','black','N']})[name]||['#ede9fe','#7041c0',name[0]]
+let [bg,fg,label]=({__proto__:null,Netflix:['#18181b','#ff283b','N'],Spotify:['#1ed760','#092a15','≋'],'YouTube Premium':['#f01b2d','white','▶'],Canva:['#0891b2','white','C'],ChatGPT:['#111827','white','✳'],'Amazon Prime':['#1473be','white','a'],Notion:['#fff','black','N']})[name]||['#ede9fe','#7041c0',name[0]]
 return <span aria-hidden className="mark" style={{background:bg,color:fg}}>{label}</span>
 }
 export function Metrics({d}){
 return <div className="metrics">{[[Wallet,'Monthly spending',d.monthly,'Recurring expenses'],[TrendingUp,'Annual spending',d.annual,'Projected yearly'],[PiggyBank,'Potential savings',d.savings,'Per month'],[Layers,'Active subscriptions',d.active,'Including trials'],[Activity,'Health score',d.health.score+'/100',d.health.limited?'Limited confidence':d.health.label]].map(([Icon,label,n,hint],i)=><section key={label}><div className="row"><i className={'tint t'+i}><Icon size={18}/></i>{label}</div><strong>{i<3?<Value n={n}/>:n}</strong><small>{hint}</small></section>)}</div>
 }
+
