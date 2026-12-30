@@ -59,8 +59,10 @@ ok(r,true)
 })
 app.get('/renewals',async(q,r)=>ok(r,renewals(await Plan.find(owner(q)).lean(),day())))
 app.get('/snapshot',async(q,r)=>{
+const recent={$gte:['$time',new Date(shift(day(),-29)+'T00:00:00+05:30')]}
 let filter=owner(q)
-let [plans,events,budget,dismissed]=await Promise.all([Plan.find(filter).lean(),Event.aggregate([{$match:filter},{$group:{_id:'$plan',last:{$max:'$time'},count:{$sum:1},recent:{$push:{$cond:[{$gte:['$time',new Date(shift(day(),-29)+'T00:00:00+05:30')]},'$source',null]}}}}]),Budget.findOne(filter),Dismiss.distinct('key',filter)])
+let [plans,events,budget,dismissed]=await Promise.all([Plan.find(filter).lean(),Event.aggregate([{$match:filter},{$group:{_id:'$plan',last:{$max:'$time'},count:{$sum:1},uses:{$sum:{$cond:[recent,1,0]}},browser:{$sum:{$cond:[{$and:[recent,{$eq:['$source','Browser']}]},1,0]}}}}]),Budget.findOne(filter),Dismiss.distinct('key',filter)])
 ok(r,{plans,events,budget:budget?.amount||0,dismissed})
 })
 await serve(app,4002,'subscriptions')
+
