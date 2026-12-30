@@ -1,1 +1,55 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>LeakLens</title><style>body{width:300px;padding:18px;color:#0f172a;font:14px/1.5 system-ui}h2{display:flex;gap:9px;margin:0}button,input{padding:10px;border-radius:7px;border:1px solid #dde4ea}button{background:#047857;color:white;cursor:pointer;margin:6px 0}label,small{display:block;margin:8px 0}a{color:#047857}#error{color:#be123c}</style><h2><img src="lens.svg" width="27" alt="">LeakLens</h2><p>Record foreground visits after 30 seconds on selected sites. Visits do not prove use.</p><div id="login"><input id="key" type="password" placeholder="Private linking key"><button id="connect">Link</button></div><div id="account" hidden><button id="pause"></button><div id="sites"></div><small id="recent"></small><button id="disconnect">Revoke and disconnect</button></div><p id="error"></p><a id="dashboard" target="_blank">Open dashboard ↗</a><script type="module" src="popup.js"></script></html>
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>LeakLens</title
+  ><style>
+    body {
+      width: 300px;
+      padding: 18px;
+      color: #0f172a;
+      font: 14px/1.5 system-ui;
+    }
+    h2 {
+      display: flex;
+      gap: 9px;
+      margin: 0;
+    }
+    button,
+    input {
+      padding: 10px;
+      border-radius: 7px;
+      border: 1px solid #dde4ea;
+    }
+    button {
+      background: #047857;
+      color: white;
+      cursor: pointer;
+      margin: 6px 0;
+    }
+    label,
+    small {
+      display: block;
+      margin: 8px 0;
+    }
+    a {
+      color: #047857;
+    }
+    #error {
+      color: #be123c;
+    }
+  </style>
+  <h2><img src="lens.svg" width="27" alt="" />LeakLens</h2>
+  <p>Record foreground visits after 30 seconds on selected sites. Visits do not prove use.</p>
+  <div id="login">
+    <input id="key" type="password" placeholder="Private linking key" /><button id="connect">
+      Link
+    </button>
+  </div>
+  <div id="account" hidden>
+    <button id="pause"></button>
+    <div id="sites"></div>
+    <small id="recent"></small><button id="disconnect">Revoke and disconnect</button>
+  </div>
+  <p id="error"></p>
+  <a id="dashboard" target="_blank">Open dashboard ↗</a>
+  <script type="module" src="popup.js"></script>
+</html>

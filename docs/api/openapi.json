@@ -1,0 +1,615 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "LeakLens",
+    "version": "1.0.0",
+    "description": "Amounts in paise. Browser writes require the configured Origin and x-leaklens header."
+  },
+  "servers": [{ "url": "http://localhost:4000" }],
+  "paths": {
+    "/api/v1/auth/register": {
+      "post": {
+        "summary": "POST auth/register",
+        "parameters": [
+          {
+            "name": "x-leaklens",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string", "default": "1" }
+          }
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/Register" } }
+          }
+        },
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "summary": "POST auth/login",
+        "parameters": [
+          {
+            "name": "x-leaklens",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string", "default": "1" }
+          }
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/Credentials" } }
+          }
+        },
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "summary": "POST auth/logout",
+        "parameters": [
+          {
+            "name": "x-leaklens",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string", "default": "1" }
+          }
+        ],
+        "security": [{ "cookie": [] }],
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "summary": "GET auth/me",
+        "parameters": [],
+        "security": [{ "cookie": [] }],
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      }
+    },
+    "/api/v1/auth/profile": {
+      "patch": {
+        "summary": "PATCH auth/profile",
+        "parameters": [
+          {
+            "name": "x-leaklens",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string", "default": "1" }
+          }
+        ],
+        "security": [{ "cookie": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/Profile" } }
+          }
+        },
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      }
+    },
+    "/api/v1/demo/start": {
+      "post": {
+        "summary": "POST demo/start",
+        "parameters": [
+          {
+            "name": "x-leaklens",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string", "default": "1" }
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      }
+    },
+    "/api/v1/subscriptions": {
+      "get": {
+        "summary": "GET subscriptions",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "string" } },
+          { "name": "limit", "in": "query", "schema": { "type": "string" } },
+          { "name": "status", "in": "query", "schema": { "type": "string" } },
+          { "name": "sort", "in": "query", "schema": { "type": "string" } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
+        ],
+        "security": [{ "cookie": [] }],
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      },
+      "post": {
+        "summary": "POST subscriptions",
+        "parameters": [
+          {
+            "name": "x-leaklens",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string", "default": "1" }
+          }
+        ],
+        "security": [{ "cookie": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Plan" } } }
+        },
+        "responses": {
+          "201": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      }
+    },
+    "/api/v1/subscriptions/{id}": {
+      "get": {
+        "summary": "GET subscriptions/{id}",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "pattern": "^[a-f0-9]{24}$" }
+          }
+        ],
+        "security": [{ "cookie": [] }],
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      },
+      "patch": {
+        "summary": "PATCH subscriptions/{id}",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "pattern": "^[a-f0-9]{24}$" }
+          },
+          {
+            "name": "x-leaklens",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string", "default": "1" }
+          }
+        ],
+        "security": [{ "cookie": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/PlanFields" } }
+          }
+        },
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      },
+      "delete": {
+        "summary": "DELETE subscriptions/{id}",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "pattern": "^[a-f0-9]{24}$" }
+          },
+          {
+            "name": "x-leaklens",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string", "default": "1" }
+          }
+        ],
+        "security": [{ "cookie": [] }],
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      }
+    },
+    "/api/v1/subscriptions/{id}/usage": {
+      "get": {
+        "summary": "GET subscriptions/{id}/usage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "pattern": "^[a-f0-9]{24}$" }
+          }
+        ],
+        "security": [{ "cookie": [] }],
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      },
+      "post": {
+        "summary": "POST subscriptions/{id}/usage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "pattern": "^[a-f0-9]{24}$" }
+          },
+          {
+            "name": "x-leaklens",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string", "default": "1" }
+          }
+        ],
+        "security": [{ "cookie": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Event" } } }
+        },
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      }
+    },
+    "/api/v1/analytics/dashboard": {
+      "get": {
+        "summary": "GET analytics/dashboard",
+        "parameters": [],
+        "security": [{ "cookie": [] }],
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      }
+    },
+    "/api/v1/analytics/leaks": {
+      "get": {
+        "summary": "GET analytics/leaks",
+        "parameters": [],
+        "security": [{ "cookie": [] }],
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      }
+    },
+    "/api/v1/analytics/usage": {
+      "get": {
+        "summary": "GET analytics/usage",
+        "parameters": [],
+        "security": [{ "cookie": [] }],
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      }
+    },
+    "/api/v1/analytics/health-score": {
+      "get": {
+        "summary": "GET analytics/health-score",
+        "parameters": [],
+        "security": [{ "cookie": [] }],
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      }
+    },
+    "/api/v1/analytics/overlaps": {
+      "get": {
+        "summary": "GET analytics/overlaps",
+        "parameters": [],
+        "security": [{ "cookie": [] }],
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      }
+    },
+    "/api/v1/analytics/simulate": {
+      "post": {
+        "summary": "POST analytics/simulate",
+        "parameters": [
+          {
+            "name": "x-leaklens",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string", "default": "1" }
+          }
+        ],
+        "security": [{ "cookie": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/Simulation" } }
+          }
+        },
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      }
+    },
+    "/api/v1/renewals": {
+      "get": {
+        "summary": "GET renewals",
+        "parameters": [],
+        "security": [{ "cookie": [] }],
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      }
+    },
+    "/api/v1/budget": {
+      "get": {
+        "summary": "GET budget",
+        "parameters": [],
+        "security": [{ "cookie": [] }],
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      },
+      "put": {
+        "summary": "PUT budget",
+        "parameters": [
+          {
+            "name": "x-leaklens",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string", "default": "1" }
+          }
+        ],
+        "security": [{ "cookie": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Budget" } } }
+        },
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      }
+    },
+    "/api/v1/dismissals": {
+      "post": {
+        "summary": "POST dismissals",
+        "parameters": [
+          {
+            "name": "x-leaklens",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string", "default": "1" }
+          }
+        ],
+        "security": [{ "cookie": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/Dismiss" } }
+          }
+        },
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      }
+    },
+    "/api/v1/extension/link": {
+      "post": {
+        "summary": "POST extension/link",
+        "parameters": [
+          {
+            "name": "x-leaklens",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string", "default": "1" }
+          }
+        ],
+        "security": [{ "cookie": [] }],
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      }
+    },
+    "/api/v1/extension/targets": {
+      "get": {
+        "summary": "GET extension/targets",
+        "parameters": [],
+        "security": [{ "bearer": [] }],
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      }
+    },
+    "/api/v1/extension/usage": {
+      "post": {
+        "summary": "POST extension/usage",
+        "parameters": [],
+        "security": [{ "bearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Visit" } } }
+        },
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      }
+    },
+    "/api/v1/extension/revoke": {
+      "delete": {
+        "summary": "DELETE extension/revoke",
+        "parameters": [
+          {
+            "name": "x-leaklens",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string", "default": "1" }
+          }
+        ],
+        "security": [{ "bearer": [] }, { "cookie": [] }],
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "GET health",
+        "parameters": [],
+        "security": [],
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "summary": "GET ready",
+        "parameters": [],
+        "security": [],
+        "responses": {
+          "200": { "description": "Successful response with success, message and data" },
+          "default": { "description": "Failure with error.code and error.message" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Credentials": {
+        "type": "object",
+        "properties": {
+          "email": { "type": "string", "format": "email" },
+          "password": { "type": "string", "minLength": 8 }
+        },
+        "required": ["email", "password"]
+      },
+      "Profile": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "current": { "type": "string" },
+          "password": { "type": "string" }
+        },
+        "required": ["name"]
+      },
+      "Budget": {
+        "type": "object",
+        "properties": { "amount": { "type": "integer", "minimum": 1, "maximum": 1000000000 } },
+        "required": ["amount"]
+      },
+      "Simulation": {
+        "type": "object",
+        "properties": { "ids": { "type": "array", "items": { "type": "string" } } },
+        "required": ["ids"]
+      },
+      "Dismiss": {
+        "type": "object",
+        "properties": { "key": { "type": "string" } },
+        "required": ["key"]
+      },
+      "Event": {
+        "type": "object",
+        "properties": {
+          "eventId": { "type": "string", "format": "uuid" },
+          "time": { "type": "string", "format": "date-time" }
+        },
+        "required": []
+      },
+      "PlanFields": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "category": { "type": "string" },
+          "amount": { "type": "integer", "minimum": 1, "maximum": 1000000000 },
+          "currency": { "enum": ["INR"] },
+          "start": { "type": "string", "format": "date" },
+          "renewal": { "type": "string", "format": "date" },
+          "trial": { "type": "string", "format": "date", "nullable": true },
+          "cycle": { "enum": ["Monthly", "Quarterly", "Yearly"] },
+          "auto": { "type": "boolean" },
+          "status": { "enum": ["Active", "Cancelled"] },
+          "payment": { "type": "string" },
+          "domain": { "type": "string" },
+          "benefits": { "type": "array", "items": { "type": "string" } },
+          "notes": { "type": "string" }
+        },
+        "required": []
+      },
+      "Plan": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "category": { "type": "string" },
+          "amount": { "type": "integer", "minimum": 1, "maximum": 1000000000 },
+          "currency": { "enum": ["INR"] },
+          "start": { "type": "string", "format": "date" },
+          "renewal": { "type": "string", "format": "date" },
+          "trial": { "type": "string", "format": "date", "nullable": true },
+          "cycle": { "enum": ["Monthly", "Quarterly", "Yearly"] },
+          "auto": { "type": "boolean" },
+          "status": { "enum": ["Active", "Cancelled"] },
+          "payment": { "type": "string" },
+          "domain": { "type": "string" },
+          "benefits": { "type": "array", "items": { "type": "string" } },
+          "notes": { "type": "string" }
+        },
+        "required": ["name", "category", "amount", "start", "renewal", "cycle"]
+      },
+      "Register": {
+        "type": "object",
+        "properties": {
+          "email": { "type": "string", "format": "email" },
+          "password": { "type": "string", "minLength": 8 },
+          "name": { "type": "string" }
+        },
+        "required": ["name", "email", "password"]
+      },
+      "Visit": {
+        "type": "object",
+        "properties": {
+          "eventId": { "type": "string", "format": "uuid" },
+          "time": { "type": "string", "format": "date-time" },
+          "plan": { "type": "string" },
+          "domain": { "type": "string" }
+        },
+        "required": ["plan", "domain", "eventId", "time"]
+      }
+    },
+    "securitySchemes": {
+      "bearer": { "type": "http", "scheme": "bearer" },
+      "cookie": { "type": "apiKey", "in": "cookie", "name": "ll" }
+    }
+  }
+}

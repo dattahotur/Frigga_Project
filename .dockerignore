@@ -1,0 +1,11 @@
+node_modules
+**/node_modules
+.git
+.env
+.data
+**/dist
+*.log
+test-results
+docs
+INTERVIEW_PREP.md
+review.png

@@ -1,0 +1,60 @@
+x-private: &private
+  BIND: 0.0.0.0
+  INTERNAL_KEY: ${INTERNAL_KEY:?Run npm run setup}
+services:
+  mongo:
+    image: mongo:7
+    volumes: [records:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports: ["127.0.0.1:5173:80"]
+    depends_on: [gateway]
+  gateway:
+    build:
+      context: .
+      dockerfile: services/api-gateway/Dockerfile
+    environment:
+      <<: *private
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:5173}
+      AUTH_URL: http://auth:4001
+      SUB_URL: http://subscriptions:4002
+      ANALYTICS_URL: http://analytics:4003
+    ports: ["127.0.0.1:4000:4000"]
+    depends_on: [auth, subscriptions, analytics]
+  auth:
+    build:
+      context: .
+      dockerfile: services/auth-service/Dockerfile
+    environment:
+      <<: *private
+      JWT_SECRET: ${JWT_SECRET:?Run npm run setup}
+      MONGO_URI: mongodb://mongo:27017
+    depends_on:
+      mongo:
+        condition: service_healthy
+  subscriptions:
+    build:
+      context: .
+      dockerfile: services/subscription-service/Dockerfile
+    environment:
+      <<: *private
+      MONGO_URI: mongodb://mongo:27017
+    depends_on:
+      mongo:
+        condition: service_healthy
+  analytics:
+    build:
+      context: .
+      dockerfile: services/analytics-service/Dockerfile
+    environment:
+      <<: *private
+      SUB_URL: http://subscriptions:4002
+volumes:
+  records:

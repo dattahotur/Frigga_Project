@@ -1,1 +1,8 @@
-{"name":"@leaklens/web","private":true,"type":"module","scripts":{"start":"vite"}}
+{
+  "name": "@leaklens/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "vite"
+  }
+}

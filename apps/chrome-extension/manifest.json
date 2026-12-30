@@ -1,1 +1,25 @@
-{"manifest_version":3,"name":"LeakLens","version":"1.0.0","minimum_chrome_version":"120","permissions":["storage","alarms"],"host_permissions":["http://localhost/*"],"optional_host_permissions":["https://netflix.com/*","https://www.netflix.com/*","https://open.spotify.com/*","https://www.open.spotify.com/*","https://youtube.com/*","https://www.youtube.com/*","https://canva.com/*","https://www.canva.com/*","https://chatgpt.com/*","https://www.chatgpt.com/*","https://primevideo.com/*","https://www.primevideo.com/*"],"background":{"service_worker":"background.js","type":"module"},"action":{"default_popup":"popup.html"},"incognito":"not_allowed"}
+{
+  "manifest_version": 3,
+  "name": "LeakLens",
+  "version": "1.0.0",
+  "minimum_chrome_version": "120",
+  "permissions": ["storage", "alarms"],
+  "host_permissions": ["http://localhost/*"],
+  "optional_host_permissions": [
+    "https://netflix.com/*",
+    "https://www.netflix.com/*",
+    "https://open.spotify.com/*",
+    "https://www.open.spotify.com/*",
+    "https://youtube.com/*",
+    "https://www.youtube.com/*",
+    "https://canva.com/*",
+    "https://www.canva.com/*",
+    "https://chatgpt.com/*",
+    "https://www.chatgpt.com/*",
+    "https://primevideo.com/*",
+    "https://www.primevideo.com/*"
+  ],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_popup": "popup.html" },
+  "incognito": "not_allowed"
+}
