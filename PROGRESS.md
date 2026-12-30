@@ -9,3 +9,4 @@
 8. Deployment and documentation
 9. Review
 Phases 1 and 2 implemented. Service syntax checked, runtime verification pending.
+Phase 3 implemented scoped CRUD, budgets, expiry and event recording.
