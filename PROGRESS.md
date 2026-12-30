@@ -1,17 +1,19 @@
-# Plan
-1. Workspaces and schema
-2. Gateway and identity
-3. Subscription storage
-4. Analytics
-5. React
-6. Extension
-7. Verification
-8. Deployment and documentation
-9. Review
-Phases 1 and 2 implemented. Service syntax checked, runtime verification pending.
-Phase 3 implemented scoped CRUD, budgets, expiry and event recording.
-Phase 4 analytics implemented, 19 unit cases passed.
-Phase 5 production build succeeded. Browser QA underway.
-Phase 6 extension worker and popup syntax checked. First browser assertion assumed plan order, corrected to check selected plans.
-Phase 7 verified Chrome workflow, six widths and 27 unit/integration cases. Docker Compose config validated.
-Phase 8 local Docker stack healthy. Added CI, deployment guide and OpenAPI. Rebuilt after formatting.
+# LeakLens progress
+
+- [x] 1. Workspaces, architecture and data ownership
+- [x] 2. Gateway, bcrypt authentication, cookie sessions and profiles
+- [x] 3. Plans, budgets, usage, trial tracking and isolated demo
+- [x] 4. Analytics, score, overlap, projections and simulator
+- [x] 5. Responsive web app and live API integration
+- [x] 6. Extension worker, linking, retry queue and revocation
+- [x] 7. Lint, 27 unit and integration cases, Chrome workflow, extension fixture and screenshots
+- [x] 8. Docker build and smoke test, CI configuration, OpenAPI and hosting guide
+- [x] 9. Technical review, assessment checklist and private interview notes
+
+## Issues and remaining work
+
+- [x] Corrected simulator test assumptions, service field lookup and extension permission failure handling. Details in TESTING.md.
+- [ ] Verify permission acceptance and rejection in regular Chrome and exercise offline recovery.
+- [ ] Complete real Code0 activity records and developer review.
+- [ ] If authorized, publish a reviewed repository and verify hosted CI and deployment with production secrets and HTTPS.
+- [ ] Future enhancements include reversible dismissals, daily rollups and additional reporting currencies.
