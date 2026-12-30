@@ -1,0 +1,3 @@
+# Codex desktop implementation log
+Code0 evidence pending. Phase 1 created npm workspaces and selected separate logical databases.
+Phase 2 implemented gateway cookie handling and versioned sessions with bcrypt.
