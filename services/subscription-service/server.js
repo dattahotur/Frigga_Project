@@ -50,6 +50,7 @@ if(p.status!=='Active'||browser&&p.domain!==b.domain||Date.parse(b.time)>Date.no
 let result=await Event.updateOne({...owner(q),eventId:b.eventId},{$setOnInsert:{...scope(q),plan:String(p._id),time:b.time,source:browser?'Browser':'Manual'}},{upsert:true})
 ok(r,{recorded:!!result.upsertedCount})
 })
+app.get('/extension/targets',async(q,r)=>ok(r,await Plan.find({...owner(q),status:'Active',domain:{$in:domains}},'name domain')))
 app.get('/budget',async(q,r)=>ok(r,await Budget.findOne(owner(q))))
 app.put('/budget',async(q,r)=>ok(r,await Budget.findOneAndUpdate(owner(q),{...scope(q),...z.strictObject({amount:money}).parse(q.body)},{upsert:true,new:true})))
 app.post('/dismissals',async(q,r)=>{
@@ -65,4 +66,5 @@ let [plans,events,budget,dismissed]=await Promise.all([Plan.find(filter).lean(),
 ok(r,{plans,events,budget:budget?.amount||0,dismissed})
 })
 await serve(app,4002,'subscriptions')
+
 

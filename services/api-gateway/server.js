@@ -12,7 +12,7 @@ app.use(['/api/v1/auth/register','/api/v1/auth/login','/api/v1/demo/start'],limi
 app.use('/api/v1',async(q,r)=>{
 const path=q.path,route=q.method+' '+path
 if(!/^\/[a-z0-9/-]+$/.test(path)||path.includes('//'))fail(404,'Invalid endpoint')
-const extension=['POST /extension/usage','DELETE /extension/revoke'].includes(route)&&q.get('authorization')?.startsWith('Bearer ')
+const extension=['GET /extension/targets','POST /extension/usage','DELETE /extension/revoke'].includes(route)&&q.get('authorization')?.startsWith('Bearer ')
 if(!extension&&q.method!=='GET'&&(q.get('origin')!==origin||q.get('x-leaklens')!=='1'))fail(403,'Check allowed origin')
 const setSession=data=>{
 r.cookie('ll',data.token,{httpOnly:true,sameSite:'lax',secure:origin.startsWith('https:'),maxAge:data.user.expires?7200000:604800000})
@@ -34,7 +34,7 @@ if(route==='GET /auth/me')return ok(r,user)
 q.uid=user.id;q.expiry=user.expires
 }
 if(path==='/extension/usage'&&!extension)fail(403,'Extension token required')
-let target=['POST /auth/logout','PATCH /auth/profile','POST /extension/link','DELETE /extension/revoke'].includes(route)?auth:path.startsWith('/analytics/')?analytics:/^\/(subscriptions|budget|renewals|dismissals|extension\/usage)(\/|$)/.test(path)?subs:null
+let target=['POST /auth/logout','PATCH /auth/profile','POST /extension/link','DELETE /extension/revoke'].includes(route)?auth:path.startsWith('/analytics/')?analytics:/^\/(subscriptions|budget|renewals|dismissals|extension\/(usage|targets))(\/|$)/.test(path)?subs:null
 if(!target)fail(404,'Unknown endpoint')
 let result=await request(q,target+q.url,q.method,q.method==='GET'?undefined:q.body)
 if(path==='/auth/profile')return setSession(result)
@@ -42,3 +42,4 @@ if(path==='/auth/logout')r.clearCookie('ll')
 ok(r,result,route==='POST /subscriptions'?201:200)
 })
 await serve(app,4000)
+
