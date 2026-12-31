@@ -30,7 +30,7 @@ app.get('/subscriptions', async (q, r) => {
     })
     .parse(q.query)
   let filter = owner(q)
-  if (search) filter.name = { $regex: search.replace(/[^a-z0-9 ]/gi, '.'), $options: 'i' }
+  if (search) filter.name = { $regex: RegExp.escape(search), $options: 'i' }
   if (status) filter.status = status
   ok(r, {
     items: await Plan.find(filter)
@@ -118,7 +118,7 @@ app.put('/budget', async (q, r) =>
     await Budget.findOneAndUpdate(
       owner(q),
       { ...scope(q), ...z.strictObject({ amount: money }).parse(q.body) },
-      { upsert: true, new: true },
+      { upsert: true, returnDocument: 'after' },
     ),
   ),
 )

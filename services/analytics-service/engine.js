@@ -22,7 +22,8 @@ export function analyze({ plans, events = [], budget = 0, dismissed = [] }, toda
     let age = (Date.parse(today) - Date.parse(p.activated || p.start)) / 86400000
     let usage = classify(days, age)
     let uses = e?.uses || 0,
-      monthly = p.trial || p.status !== 'Active' ? 0 : normalize(p)
+      isPaid = !p.trial && p.status === 'Active',
+      monthly = isPaid ? normalize(p) : 0
     return {
       ...p,
       monthly,
@@ -32,7 +33,7 @@ export function analyze({ plans, events = [], budget = 0, dismissed = [] }, toda
       uses,
       browser: e?.browser || 0,
       count: e?.count || 0,
-      perUse: uses && monthly ? Math.round(monthly / uses) : null,
+      perUse: uses && isPaid ? Math.round(monthly / uses) : null,
     }
   })
   let active = items.filter((p) => p.status === 'Active'),
@@ -49,7 +50,9 @@ export function analyze({ plans, events = [], budget = 0, dismissed = [] }, toda
         shared = [...x].filter((s) => y.has(s))
       let key = [a._id, b._id].sort().join('-')
       if (!shared.length || hidden.has(key)) return
-      let target = a.uses === b.uses ? (a.monthly < b.monthly ? a : b) : a.uses < b.uses ? a : b
+      // Resolve exact ties by ID so input order cannot change the savings total.
+      let difference = a.uses - b.uses || a.monthly - b.monthly
+      let target = difference < 0 || (difference === 0 && a._id > b._id) ? a : b
       targets.add(target._id)
       overlaps.push({
         key,

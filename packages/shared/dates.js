@@ -7,9 +7,11 @@ export function occurrence(anchor, months) {
 }
 export function renewals(plans, today) {
   const list = []
+  const horizon = shift(today, 366)
   for (let p of plans.filter((p) => p.status === 'Active')) {
     if (p.trial) {
-      list.push({ ...p, date: p.trial, type: 'Trial ends' })
+      if (p.trial >= today && p.trial <= horizon)
+        list.push({ ...p, date: p.trial, type: 'Trial ends' })
       continue
     }
     let step = cycles[p.cycle],
@@ -18,7 +20,7 @@ export function renewals(plans, today) {
     let diff = (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth()
     for (let i = Math.max(0, Math.floor(diff / step)) * step; ; i += step) {
       let date = occurrence(p.renewal, i)
-      if (date > shift(today, 366) || (!p.auto && i > 0)) break
+      if (date > horizon || (!p.auto && i > 0)) break
       if (date >= today) list.push({ ...p, date, type: p.auto ? 'Renewal' : 'Manual review' })
     }
   }
