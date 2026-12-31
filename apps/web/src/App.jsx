@@ -16,12 +16,24 @@ import {
   PanelLeft,
   Plus,
   ChevronDown,
+  RotateCcw,
+  CircleCheck,
+  CloudOff,
 } from 'lucide-react'
 import { motion, MotionConfig } from 'motion/react'
 import { shift } from '../../../packages/shared/catalog'
-import { api, Logo, Modal } from './ui'
+import { api, Logo, Modal, cycleFocus, Skeleton } from './ui'
 import { Overview, Leaks, Simulator, Calendar, Due } from './Reports'
 import { Plans, Editor, Profile, Extension } from './Plans'
+const descriptions = {
+  plans: 'Manage billing, renewals and recorded usage.',
+  leaks: 'Review low usage and benefits you may be paying for twice.',
+  simulate: 'See how your spending changes without cancelling a plan.',
+  usage: 'Compare activity and cost per use over the last 30 days.',
+  calendar: 'Review upcoming payments and trial end dates.',
+  extension: 'Choose which sites can record visits in Chrome.',
+  settings: 'Manage your profile and monthly spending limit.',
+}
 const pages = [
   ['Overview', LayoutDashboard, Overview, ''],
   ['My Subscriptions', Layers, Plans, 'plans'],
@@ -45,6 +57,40 @@ export default function App() {
     [error, warn] = useState(''),
     [search, type] = useState(''),
     [filter, apply] = useState('')
+  const menu = React.useRef(null),
+    notifications = React.useRef(null),
+    profile = React.useRef(null),
+    drawer = React.useRef(null),
+    panel = React.useRef(null)
+  const [compact, setCompact] = useState(() => innerWidth <= 900)
+  useEffect(() => {
+    const media = matchMedia('(max-width: 900px)')
+    const resize = () => {
+      toggle(false)
+      setCompact(media.matches)
+    }
+    media.addEventListener('change', resize)
+    return () => media.removeEventListener('change', resize)
+  }, [])
+  const drawerOpen = compact && open
+  React.useLayoutEffect(() => {
+    if (!drawerOpen) return
+    drawer.current?.querySelector('a.active, a[aria-current]')?.focus()
+    return () => queueMicrotask(() => menu.current?.focus())
+  }, [drawerOpen])
+  React.useLayoutEffect(() => {
+    if (!popup || !panel.current) return
+    const trigger = popup === 'alerts' ? notifications.current : profile.current
+    panel.current.querySelector('a')?.focus()
+    function dismiss(event) {
+      if (!panel.current?.contains(event.target) && !trigger?.contains(event.target)) show('')
+    }
+    document.addEventListener('pointerdown', dismiss)
+    return () => {
+      document.removeEventListener('pointerdown', dismiss)
+      trigger?.focus()
+    }
+  }, [popup])
   useEffect(() => {
     let t = setTimeout(() => apply(search), 220)
     return () => clearTimeout(t)
@@ -68,14 +114,16 @@ export default function App() {
     return (
       <main className="auth">
         <section>
-          Unable to load your account.
+          <CloudOff />
+          <h2>Unable to load your account.</h2>
+          <p>Check your connection and try again.</p>
           <button onClick={() => cache.invalidateQueries()}>Retry</button>
         </section>
       </main>
     )
   let user = me.data,
     d = report.data
-  if (!user || !d) return <div className="loading" aria-label="Loading dashboard" />
+  if (!user || !d) return <Skeleton />
   let due = d.dates.filter((p) => p.date <= shift(d.today, 7))
   function edit(m) {
     warn('')
@@ -113,41 +161,83 @@ export default function App() {
         onKeyDown={(e) => {
           if (e.key === 'Escape') {
             show('')
-            toggle(false)
+            if (drawerOpen) toggle(false)
           }
         }}
       >
         {open && (
           <button className="shade" aria-label="Close navigation" onClick={() => toggle(false)} />
         )}
-        <aside>
+        <aside
+          ref={drawer}
+          id="navigation"
+          aria-label="Main navigation"
+          onKeyDown={drawerOpen ? cycleFocus : undefined}
+        >
           <Logo />
-          {pages.map(([name, Icon, , to]) => (
-            <NavLink
-              key={name}
-              end
-              to={'/app' + (to ? '/' + to : '')}
-              aria-label={name}
-              onClick={() => {
-                type('')
-                if (innerWidth < 901) toggle(false)
-              }}
-            >
-              <Icon />
-              <span>{name}</span>
-            </NavLink>
+          {pages.map(([name, Icon, , to], index) => (
+            <React.Fragment key={name}>
+              {[0, 2, 6].includes(index) && (
+                <small className="railLabel">
+                  {index === 0 ? 'Workspace' : index === 2 ? 'Insights' : 'Account'}
+                </small>
+              )}
+              <NavLink
+                key={name}
+                end
+                to={'/app' + (to ? '/' + to : '')}
+                aria-label={name}
+                onClick={() => {
+                  type('')
+                  if (innerWidth < 901) toggle(false)
+                }}
+              >
+                <Icon />
+                <span>{name}</span>
+              </NavLink>
+            </React.Fragment>
           ))}
+          <div className="identity">
+            <i>{user.name[0]}</i>
+            <div>
+              {user.name}
+              <small>{user.expires ? 'Demo workspace' : user.email}</small>
+            </div>
+          </div>
           <button onClick={logout} aria-label="Logout">
             <LogOut />
             <span>Logout</span>
           </button>
         </aside>
-        <div className="workspace">
+        <div className="workspace" inert={drawerOpen}>
           <nav>
-            <button aria-label="Menu" onClick={() => toggle(!open)}>
+            <button
+              ref={menu}
+              aria-label="Menu"
+              aria-controls="navigation"
+              aria-expanded={compact ? open : !open}
+              onClick={() => {
+                show('')
+                toggle(!open)
+              }}
+            >
               <PanelLeft />
             </button>
             <b>{title}</b>
+            {user.expires && (
+              <div className="demo">
+                <span>Demo · Sample data</span>
+                <button
+                  disabled={busy}
+                  onClick={() =>
+                    edit({ title: 'Reset demo?', action: () => api.post('/demo/start') })
+                  }
+                >
+                  <RotateCcw />
+                  Reset demo
+                </button>
+              </div>
+            )}
             <label className="search">
               <Search />
               <input
@@ -163,17 +253,24 @@ export default function App() {
             </label>
             <button
               aria-label="Notifications"
+              ref={notifications}
+              aria-expanded={popup === 'alerts'}
               className={due.length ? 'dot' : ''}
               onClick={() => show(popup === 'alerts' ? '' : 'alerts')}
             >
               <Bell />
             </button>
-            <button aria-label="Profile" onClick={() => show(popup === 'user' ? '' : 'user')}>
+            <button
+              aria-label="Profile"
+              ref={profile}
+              aria-expanded={popup === 'user'}
+              onClick={() => show(popup === 'user' ? '' : 'user')}
+            >
               <i>{user.name[0]}</i>
               <ChevronDown />
             </button>
             {popup && (
-              <section className="popup">
+              <section ref={panel} className="popup">
                 {popup === 'user' ? (
                   <>
                     <b>{user.name}</b>
@@ -195,23 +292,18 @@ export default function App() {
             )}
           </nav>
           <main>
-            {user.expires && (
-              <div className="demo">
-                Demo workspace · Sample data
-                <button
-                  disabled={busy}
-                  onClick={() =>
-                    edit({ title: 'Reset demo?', action: () => api.post('/demo/start') })
-                  }
-                >
-                  Reset demo
-                </button>
-              </div>
-            )}
             <header className="heading">
               <div>
                 <h1>{slug ? title : 'Welcome back, ' + user.name.split(' ')[0]}</h1>
-                {!slug && <p>Here’s your subscription overview.</p>}
+                <p>
+                  {descriptions[slug] ||
+                    'Your subscription overview for ' +
+                      new Intl.DateTimeFormat('en-IN', {
+                        month: 'long',
+                        year: 'numeric',
+                        timeZone: 'Asia/Kolkata',
+                      }).format(new Date(d.today))}
+                </p>
               </div>
               <button
                 className="primary"
@@ -248,6 +340,7 @@ export default function App() {
         )}
         {toast && (
           <div role="status" className="toast">
+            <CircleCheck />
             {toast}
           </div>
         )}

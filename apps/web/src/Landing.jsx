@@ -37,8 +37,9 @@ export default function Landing({ start, error, busy }) {
         </div>
       </nav>
       <main className="hero">
+        <div className="contours" aria-hidden="true" />
         <div className="badge">
-          <ScanLine /> Intelligent subscription tracking
+          <ScanLine /> Subscription intelligence
         </div>
         <h1>
           Your subscriptions
@@ -62,7 +63,7 @@ export default function Landing({ start, error, busy }) {
               <h2>Financial overview</h2>
               <small className="pill">Sample data</small>
             </div>
-            <button onClick={() => start('demo/start')}>
+            <button disabled={busy} onClick={() => start('demo/start')}>
               Try Live Demo <ArrowRight />
             </button>
           </header>

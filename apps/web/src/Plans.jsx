@@ -1,4 +1,14 @@
 import React, { useState } from 'react'
+import {
+  SearchX,
+  UserRound,
+  Wallet,
+  ShieldCheck,
+  Puzzle,
+  MousePointerClick,
+  Check,
+  ListFilter,
+} from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { api, Mark, date, money } from './ui'
@@ -20,6 +30,8 @@ function Amount({ value }) {
   )
 }
 export function Editor({ p, d, run, busy, details, edit }) {
+  // If the usage response is lost, retry against the same plan and event.
+  const pending = React.useRef(null)
   let [name, set] = useState(p.name || ''),
     [preset, choose] = useState(p),
     [cycle, change] = useState(p.cycle || 'Monthly')
@@ -80,11 +92,16 @@ export function Editor({ p, d, run, busy, details, edit }) {
     run(async () => {
       if (last && last > '' && last < fields.start)
         throw Error('Last use cannot precede the start date')
-      let saved = p._id ? await api.patch(url(p), body) : await api.post('/subscriptions', body)
-      if (last)
-        await api.post(url(saved) + '/usage', {
-          time: last === d.today ? new Date().toISOString() : new Date(last).toISOString(),
-        })
+      const existing = p._id ? p : pending.current?.plan
+      const saved = existing
+        ? await api.patch(url(existing), body)
+        : await api.post('/subscriptions', body)
+      if (last) {
+        pending.current ??= { plan: saved, eventId: crypto.randomUUID() }
+        // Use the service clock for today's usage, just like Mark used.
+        const usage = last === d.today ? {} : { time: new Date(last).toISOString() }
+        await api.post(url(saved) + '/usage', { ...usage, eventId: pending.current.eventId })
+      }
     })
   }
   return (
@@ -213,8 +230,12 @@ export function Plans({ d, edit, run, busy, filter, usage, type }) {
     )
   let index = Math.min(page, Math.max(0, Math.ceil(items.length / 10) - 1))
   return (
-    <section>
+    <section className="ledger">
       <header>
+        <h3>
+          <ListFilter />
+          {items.length} {items.length === 1 ? 'subscription' : 'subscriptions'}
+        </h3>
         <div className="row">
           <select aria-label="Filter status" onChange={(e) => set(e.target.value)}>
             <option>All</option>
@@ -235,7 +256,20 @@ export function Plans({ d, edit, run, busy, filter, usage, type }) {
           confirm consumption.
         </p>
       )}
-      {!items.length && <p>No matching subscriptions. Add a plan or change your filters.</p>}
+      {!items.length && (
+        <p className="empty">
+          <SearchX />
+          No matching subscriptions. Add a plan or change your filters.
+        </p>
+      )}
+      {!!items.length && (
+        <div className="labels" aria-hidden="true">
+          <span>Service</span>
+          <span>Billing & last use</span>
+          <span>Usage · 30 days</span>
+          <span>Actions</span>
+        </div>
+      )}
       {items.slice(index * 10, index * 10 + 10).map((p) => (
         <div className="record" key={p._id}>
           <button onClick={() => edit({ title: p.name, plan: p, details: true })}>
@@ -250,14 +284,23 @@ export function Plans({ d, edit, run, busy, filter, usage, type }) {
           <div>
             {money(p.amount)} · {p.cycle}
             <small>
-              {p.usage} · {date(p.last)}
+              <span className={'state ' + p.usage.split(' ')[0]}>{p.usage}</span> · {date(p.last)}
             </small>
           </div>
           <div>
             {p.uses} {p.uses === 1 ? 'use' : 'uses'}{' '}
-            {usage && '· ' + p.browser + ' browser · ' + (p.uses - p.browser) + ' manual'}
+            {usage && (
+              <>
+                <small>
+                  {p.browser} browser · {p.uses - p.browser} manual
+                </small>
+                <div className={p.uses ? 'sources' : 'sources unused'} aria-hidden="true">
+                  <span style={{ width: (p.uses ? (100 * p.browser) / p.uses : 0) + '%' }} />
+                </div>
+              </>
+            )}
             <small>
-              {p.perUse
+              {p.perUse != null
                 ? money(p.perUse) + ' per use'
                 : p.uses
                   ? 'No recurring cost'
@@ -270,6 +313,7 @@ export function Plans({ d, edit, run, busy, filter, usage, type }) {
                 disabled={busy}
                 onClick={() => run(() => api.post(url(p) + '/usage'), 'Usage recorded')}
               >
+                <Check />
                 Mark used
               </button>
             )}
@@ -317,7 +361,17 @@ export function Profile({ user, d, run, busy }) {
   return (
     <div className="split">
       <section>
-        <h2>Profile</h2>
+        <h2>
+          <UserRound />
+          Profile
+        </h2>
+        <div className="accountSummary">
+          <i>{user.name[0]}</i>
+          <div>
+            <b>{user.name}</b>
+            <small>{user.expires ? 'Demo account' : user.email}</small>
+          </div>
+        </div>
         {user.expires ? (
           <p>Profile changes require a personal account.</p>
         ) : (
@@ -333,7 +387,6 @@ export function Profile({ user, d, run, busy }) {
               })
             }}
           >
-            <p>{user.email}</p>
             <label>
               Full name
               <input name="name" required defaultValue={user.name} />
@@ -353,7 +406,10 @@ export function Profile({ user, d, run, busy }) {
         )}
       </section>
       <section>
-        <h2>Monthly budget</h2>
+        <h2>
+          <Wallet />
+          Monthly budget
+        </h2>
         <form
           onSubmit={(e) => {
             e.preventDefault()
@@ -369,7 +425,17 @@ export function Profile({ user, d, run, busy }) {
             Save budget
           </button>
         </form>
-        <p>Reporting in INR · Asia/Kolkata</p>
+        <div className="summaryRows">
+          <div className="between">
+            Monthly spending<b>{money(d.monthly)}</b>
+          </div>
+          <div className="between">
+            Reporting currency<b>INR</b>
+          </div>
+          <div className="between">
+            Time zone<b>Asia/Kolkata</b>
+          </div>
+        </div>
       </section>
     </div>
   )
@@ -377,19 +443,40 @@ export function Profile({ user, d, run, busy }) {
 export function Extension({ user, run, busy }) {
   let [token, set] = useState('')
   return (
-    <section className="stack">
-      <h2>Connect Chrome</h2>
-      <p>
-        Load apps/chrome-extension unpacked in Chrome. Generate a private key and paste it into the
-        popup. Select supported sites explicitly. Keys expire after 30 days. Generating a new one
-        replaces the old key.
-      </p>
-      <p>
-        A foreground visit is a signal only. Mobile apps, TVs and actual playback are outside
-        tracking.
+    <section className="stack connect">
+      <h2>
+        <Puzzle />
+        Connect Chrome
+      </h2>
+      <ol>
+        <li>
+          <b>Load the extension</b>
+          <p>
+            Open chrome://extensions, enable Developer mode and load{' '}
+            <code>apps/chrome-extension</code> unpacked.
+          </p>
+        </li>
+        <li>
+          <b>Link your account</b>
+          <p>
+            Paste a new private key into the popup. It replaces your previous key and expires in 30
+            days.
+          </p>
+        </li>
+        <li>
+          <b>Choose your sites</b>
+          <p>Allow access only for the plans you want to track.</p>
+        </li>
+      </ol>
+      <p className="privacy">
+        <ShieldCheck />A foreground visit is a signal only. Mobile apps, TVs and actual playback are
+        outside tracking.
       </p>
       {user.expires ? (
-        <Link to="/register">Create an account to link Chrome</Link>
+        <Link className="primary" to="/register">
+          <MousePointerClick />
+          Create an account to link Chrome
+        </Link>
       ) : (
         <>
           <button

@@ -20,6 +20,7 @@ test('demo, responsive screens and personal workflow', async ({ page: p }) => {
     for (let width of [360, 390, 768, 1024, 1920, 1440]) {
       await p.setViewportSize({ width, height: width < 500 ? 850 : 1000 })
       await p.waitForTimeout(180)
+      if (name === 'dashboard') await expect(p.locator('.demo span')).toBeVisible()
       expect
         .soft(await p.evaluate(() => document.documentElement.scrollWidth), name + width)
         .toBeLessThanOrEqual(width)

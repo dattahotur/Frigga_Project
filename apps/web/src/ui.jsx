@@ -45,13 +45,27 @@ export function Value({ n }) {
   }, [n, reduce])
   return money(v)
 }
+export function cycleFocus(event) {
+  if (event.key !== 'Tab') return
+  const controls = event.currentTarget.querySelectorAll(
+    'a[href],button:enabled,input:enabled,select:enabled,textarea:enabled',
+  )
+  const first = controls[0],
+    last = controls[controls.length - 1]
+  if (event.target === (event.shiftKey ? first : last)) {
+    event.preventDefault()
+    ;(event.shiftKey ? last : first).focus()
+  }
+}
 export function Modal({ title, close, children }) {
   let ref = useRef()
-  useEffect(() => {
-    ref.current.showModal()
+  React.useLayoutEffect(() => {
+    const dialog = ref.current
+    dialog.showModal()
+    return () => dialog.close()
   }, [])
   return (
-    <dialog ref={ref} aria-label={title} onCancel={close}>
+    <dialog ref={ref} aria-label={title} onCancel={close} onKeyDown={cycleFocus}>
       <header>
         <h2>{title}</h2>
         <button aria-label="Close" onClick={close}>
@@ -79,22 +93,37 @@ export function Mark({ name }) {
     </span>
   )
 }
+export function Skeleton() {
+  return (
+    <div role="status" aria-label="Loading dashboard" className="loading">
+      <span />
+      <span />
+      <span />
+      <span />
+      <span />
+      <span />
+    </div>
+  )
+}
 export function Metrics({ d }) {
   return (
     <div className="metrics">
       {[
-        [Wallet, 'Monthly spending', d.monthly, 'Recurring expenses'],
-        [TrendingUp, 'Annual spending', d.annual, 'Projected yearly'],
-        [PiggyBank, 'Potential savings', d.savings, 'Per month'],
+        [Wallet, 'Monthly spending', d.monthly, 'Monthly equivalent'],
+        [TrendingUp, 'Annual spending', d.annual, '12-month projection'],
+        [PiggyBank, 'Potential savings', d.savings, 'Possible each month'],
         [Layers, 'Active subscriptions', d.active, 'Including trials'],
         [
           Activity,
           'Health score',
-          d.health.score + '/100',
+          <>
+            {d.health.score}
+            <span className="scale"> / 100</span>
+          </>,
           d.health.limited ? 'Limited confidence' : d.health.label,
         ],
       ].map(([Icon, label, n, hint], i) => (
-        <section key={label}>
+        <section key={label} className={'metric metric-' + i}>
           <div className="row">
             <i className={'tint t' + i}>
               <Icon size={18} />
@@ -103,6 +132,11 @@ export function Metrics({ d }) {
           </div>
           <strong>{i < 3 ? <Value n={n} /> : n}</strong>
           <small>{hint}</small>
+          {i === 4 && (
+            <div className="scoreTrack" aria-hidden="true">
+              <span style={{ width: d.health.score + '%' }} />
+            </div>
+          )}
         </section>
       ))}
     </div>

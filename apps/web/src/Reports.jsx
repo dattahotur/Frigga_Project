@@ -1,10 +1,29 @@
 import React, { useState } from 'react'
+import {
+  CalendarDays,
+  Gauge,
+  ChartPie,
+  Wallet,
+  ChartSpline,
+  Layers,
+  CircleCheck,
+  ArrowRight,
+} from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { addMonths, parseISO, format, startOfMonth, getDaysInMonth } from 'date-fns'
 import { api, Metrics, Mark, money, date, Value } from './ui'
 import { Trend, Donut } from './charts'
 import { shift } from '../../../packages/shared/catalog'
+
+function leakReasons(plan) {
+  return plan.reasons
+    .map((reason) =>
+      reason.replace(/^\d+ recorded visit\(s\) in 30 days · last used /, 'Last used '),
+    )
+    .join(' · ')
+}
+
 export function Due({ items }) {
   return items.length ? (
     items.map((p) => (
@@ -20,14 +39,20 @@ export function Due({ items }) {
       </div>
     ))
   ) : (
-    <p>No upcoming dates in this window.</p>
+    <p className="empty">
+      <CalendarDays />
+      No upcoming dates in this window.
+    </p>
   )
 }
 function Budget({ d }) {
   return (
     <section>
       <header>
-        <h3>Monthly budget</h3>
+        <h3>
+          <Wallet />
+          Monthly budget
+        </h3>
         <Link to="/app/settings">Edit budget</Link>
       </header>
       {d.budget ? (
@@ -35,8 +60,13 @@ function Budget({ d }) {
           <h2>
             {money(d.monthly)} of {money(d.budget)}
           </h2>
-          <progress value={Math.min(d.percent, 100)} max="100" />
-          <p>
+          <progress
+            aria-label="Monthly budget used"
+            className={d.balance < 0 ? 'over' : ''}
+            value={Math.min(d.percent, 100)}
+            max="100"
+          />
+          <p className={d.balance < 0 ? 'over' : ''}>
             {d.percent}% used · {money(Math.abs(d.balance))}{' '}
             {d.balance < 0 ? 'over budget' : 'remaining'}
           </p>
@@ -59,13 +89,21 @@ export function Overview({ d }) {
     }
   })
   return (
-    <div className="stack">
+    <div className="stack overview">
       <Metrics d={d} />
-      {!d.items.length && <section>Add your first subscription to see spending insights.</section>}
+      {!d.items.length && (
+        <section className="empty">
+          <Layers />
+          Add your first subscription to see spending insights.
+        </section>
+      )}
       <div className="split">
         <section>
           <header>
-            <h3>Projected payments</h3>
+            <h3>
+              <ChartSpline />
+              Projected payments
+            </h3>
             <select
               value={months}
               aria-label="Projection period"
@@ -78,45 +116,59 @@ export function Overview({ d }) {
               ))}
             </select>
           </header>
+          <div className="projection">
+            <b>{money(data.reduce((t, m) => t + m.value, 0))}</b>
+            <small>{months}-month total from today · auto-renewals excluding trials</small>
+          </div>
           <Trend data={data} />
-          <small>Auto-renewals from today · excludes trials</small>
         </section>
         <section>
           <header>
-            <h3>Upcoming renewals</h3>
+            <h3>
+              <CalendarDays />
+              Upcoming renewals
+            </h3>
             <Link to="/app/calendar">View all</Link>
           </header>
           <Due items={d.dates.slice(0, 4)} />
         </section>
       </div>
-      <div className="split">
+      <div className="split breakdown">
         <section>
-          <h3>Monthly spend by category</h3>
-          {d.monthly ? <Donut categories={d.categories} /> : <p>No paid plans yet.</p>}
+          <h3>
+            <ChartPie />
+            Monthly spend by category
+          </h3>
+          {d.monthly ? (
+            <Donut categories={d.categories} />
+          ) : (
+            <p className="empty">No paid plans yet.</p>
+          )}
         </section>
-        <div className="stack">
-          <Budget d={d} />
-          <section>
-            <h3>Health · {d.health.limited ? 'Limited confidence' : d.health.label}</h3>
-            <small>{d.health.coverage}% usage coverage · deductions from 100</small>
-            {Object.entries(d.health.factors).map(([k, v]) => (
-              <div className="between" key={k}>
-                {k}
-                <b>−{v}</b>
-              </div>
-            ))}
-            <details>
-              <summary>How scoring works</summary>
-              <p>
-                Start at 100. Rare or inactive spend costs up to 40 points. Other overlapping spend,
-                budget excess and underused plans each cost up to 20. Fewer than three known plans
-                or under 70% coverage limits confidence. This is a usage guide only.
-              </p>
-            </details>
-          </section>
-        </div>
+        <Budget d={d} />
       </div>
-      <div className="split">
+      <div className="insights">
+        <section>
+          <h3>
+            <Gauge />
+            Health · {d.health.limited ? 'Limited confidence' : d.health.label}
+          </h3>
+          <small>{d.health.coverage}% usage coverage · deductions from 100</small>
+          {Object.entries(d.health.factors).map(([k, v]) => (
+            <div className="between" key={k}>
+              {k}
+              <b>−{v}</b>
+            </div>
+          ))}
+          <details>
+            <summary>How scoring works</summary>
+            <p>
+              Start at 100. Rare or inactive spend costs up to 40 points. Other overlapping spend,
+              budget excess and underused plans each cost up to 20. Fewer than three known plans or
+              under 70% coverage limits confidence. This is a usage guide only.
+            </p>
+          </details>
+        </section>
         <section>
           <header>
             <h3>Potential leaks</h3>
@@ -128,7 +180,7 @@ export function Overview({ d }) {
               <Mark name={p.name} />
               <div>
                 {p.name}
-                <small>{p.reasons.join(' · ')}</small>
+                <small>{leakReasons(p)}</small>
               </div>
               {money(p.monthly)}
             </div>
@@ -145,7 +197,9 @@ export function Overview({ d }) {
                 <Mark name={p.name} />
                 <div>
                   {p.name}
-                  <small>{p.uses} uses in 30 days</small>
+                  <small>
+                    {p.uses} {p.uses === 1 ? 'use' : 'uses'} in 30 days
+                  </small>
                 </div>
                 {money(p.monthly)}
               </div>
@@ -166,14 +220,14 @@ export function Leaks({ d, run, busy }) {
     </button>
   )
   return (
-    <div className="stack">
+    <div className="stack leaks">
       <section className="feature">
         <header>
           <div>
             Potential monthly savings<strong>{money(d.savings)}</strong>
           </div>
           <Link className="outline" to="/app/simulate">
-            Simulate savings
+            Simulate savings <ArrowRight />
           </Link>
         </header>
         Review usage before cancelling. Visits can miss offline activity.{' '}
@@ -188,15 +242,23 @@ export function Leaks({ d, run, busy }) {
             </h3>
             {dismiss(p._id)}
           </header>
-          <b>{p.reasons.join(' · ')}</b>
+          <b>{leakReasons(p)}</b>
           <p>
             {p.uses} recorded {p.uses === 1 ? 'use' : 'uses'} in 30 days · {money(p.monthly)}/month
             · Up to {money(p.monthly * 12)} per year if cancelled
           </p>
         </section>
       ))}
-      {!d.leaks.length && <p>No open plan recommendations.</p>}
-      <h2>Shared benefits</h2>
+      {!d.leaks.length && (
+        <p className="empty">
+          <CircleCheck />
+          No open plan recommendations.
+        </p>
+      )}
+      <h2>
+        <Layers />
+        Shared benefits
+      </h2>
       {!d.overlaps.length && 'No open overlaps.'}
       {d.overlaps.map((o) => (
         <section key={o.key}>
@@ -256,7 +318,7 @@ export function Simulator({ d }) {
       {result.error ? (
         <p role="alert">{result.error.message}</p>
       ) : !s ? (
-        <div className="loading" />
+        <div className="loading" role="status" aria-label="Calculating savings" />
       ) : (
         <div className="stack">
           <section className="feature">
@@ -326,7 +388,7 @@ export function Calendar({ d }) {
     range.includes('-') ? p.date === range : p.date <= shift(d.today, +range) && p.date >= d.today,
   )
   return (
-    <div className="stack">
+    <div className="split schedule">
       <section>
         <header>
           <button disabled={!offset} onClick={() => move(offset - 1)}>
@@ -347,6 +409,14 @@ export function Calendar({ d }) {
             return (
               <button
                 key={day}
+                aria-label={
+                  String(i + 1) +
+                  (plans.length ? ' ' + plans.length + ' due' : '') +
+                  ', ' +
+                  format(month, 'MMMM yyyy')
+                }
+                aria-pressed={range === day}
+                aria-current={day === d.today ? 'date' : undefined}
                 style={!i ? { gridColumnStart: month.getDay() + 1 } : {}}
                 className={range === day ? 'active' : plans.length ? 'has' : ''}
                 onClick={() => set(day)}
