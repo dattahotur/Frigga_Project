@@ -95,13 +95,21 @@ npm run build
 npm run e2e
 ```
 
-Local verification passed lint, production build, 19 unit cases, 8 integration cases, one multi-screen Chrome workflow across six widths, an isolated Chromium extension scenario with pre-granted fixture sites, and the Docker smoke check. See [testing evidence and limits](TESTING.md). Hosted CI and deployment have not been run.
+The [final local checks](AI_USAGE.md#final-automated-checks) passed 28 analytics cases, eight isolated security and extension cases, ESLint, the production build and a Chrome check of that bundle with mocked APIs. [Earlier testing](TESTING.md) covers integration, responsive screens, the extension fixture and Docker smoke checks. Native Chrome prompts, screen-reader checks and developer sign-off remain pending. Hosted CI and deployment have not been run.
 
 ## AI-assisted development
 
 Codex assisted with service boundaries and schemas, gateway and authentication, responsive React screens, financial logic and extension design, and debugging automated tests. The first simulator assertion assumed a particular plan order. Testing exposed that assumption and the check now uses the selected set and reduction.
 
-**Code0 evidence pending.** This session provides no verifiable Code0 activity. The required three to five genuine Code0 summaries must be added after actual work through that extension. [AI usage log](AI_USAGE.md) separates this session from developer verification.
+**Code0 review 1 of 5.** CodeZero traced a usage request and flagged MongoDB access from unrelated containers. The Compose fix limits database networking to auth and subscriptions. Independent automated checks confirmed isolation and one stored event after replay. The [evidence register](AI_USAGE.md#code0-evidence-register) records all five follow-ups.
+
+**Code0 review 2 of 5.** Security Reviewer flagged inconsistent extension authorization and failed offline cleanup. The gateway now enforces bearer access for targets and usage, including trailing slashes. Disconnect clears local tracking data first. If remote revocation fails, revoke the key from the dashboard. Seven in-process cases passed with mocked persistence and Chrome APIs. [Security evidence and changed files](AI_USAGE.md#2-authentication-rest-apis-and-persistence) include the retained duplicate-registration disclosure.
+
+**Code0 review 3 of 5.** Editing a rejected sign-in now clears the previous error so password guidance can appear. The password toggle exposes its state and the simulator identifies when it is calculating savings. A [focused Chrome check](AI_USAGE.md#3-react-dashboard-and-responsive-screens) reproduced all three issues and passed after the fixes with mocked APIs. It also checked horizontal overflow at 360px and 820px.
+
+**Code0 review 4 of 5.** [Analytics verification](AI_USAGE.md#4-analytics-and-renewal-dates) found three boundary defects. Exact overlap ties now use the higher subscription ID so plan order cannot change savings. A used paid plan can have zero rounded cost per use. Trial and paid dates share the inclusive 366-day cutoff. All 28 focused unit cases passed.
+
+**Code0 review 5 of 5.** The [final review](AI_USAGE.md#5-testing-debugging-and-review) fixed the display of ₹0 per use and guarded against late extension uploads restoring cleared data after disconnect. Regression checks passed. Vite warned about ignored dependency directives and the minified entry bundle exceeding 500 kB.
 
 ## Security, limits and next work
 
