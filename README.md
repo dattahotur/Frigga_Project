@@ -1,6 +1,6 @@
 # LeakLens
 
-**Intelligent Subscription Waste Detection Platform**
+LeakLens is an intelligent subscription waste detection platform that identifies unused subscriptions, overlapping services and potential savings. It features usage tracking, financial analytics, renewal alerts and a savings simulator. Built with MERN, microservices, Docker and CodeZero.
 
 Know what you pay. Discover what you waste.
 
@@ -116,6 +116,8 @@ Codex assisted with service boundaries and schemas, gateway and authentication, 
 HTTP-only cookies, versioned sessions, input schemas, scoped queries and restricted host permissions protect the main flows. Only use payment labels. Never enter payment credentials in notes. Visits cannot establish actual use or detect activity on other devices. Current reporting uses INR and IST. No banking connection, automatic provider cancellation, verified payment history or public deployment is included. Next improvements include reversible dismissals, daily rollups, per-account time zones and broader accessibility testing.
 
 ## Author
+
+Repository: [Frigga_Project](https://github.com/dattahotur/Frigga_Project)
 
 Hotur Gargeya Datta · B.Tech Computer Science and Engineering · 2027 Graduate  
 [Portfolio supplied by author](https://myprotfolio-gray-six.vercel.app/)
