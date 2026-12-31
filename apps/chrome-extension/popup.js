@@ -15,7 +15,7 @@ $('connect').onclick = () =>
   attempt(async () => {
     let key = $('key').value.trim()
     await call(key, 'targets')
-    await local.set({ token: key, paused: false, sites: {} })
+    await local.set({ token: key, paused: false, sites: {}, error: '' })
     location.reload()
   })
 if (token) {
@@ -34,15 +34,17 @@ if (token) {
     )
   $('disconnect').onclick = () =>
     attempt(async () => {
+      $('disconnect').disabled = true
+      await local.clear()
+      await chrome.storage.session.clear()
+      for (let domain of Object.keys(sites))
+        await chrome.permissions.remove({ origins: origins(domain) }).catch(() => false)
       try {
         await call(token, 'revoke', 'DELETE')
       } catch (e) {
-        if (e.message !== 'Key expired or revoked') throw e
+        if (e.message !== 'Key expired or revoked')
+          await local.set({ error: 'Disconnected locally. Revoke the key in your dashboard.' })
       }
-      for (let domain of Object.keys(sites))
-        await chrome.permissions.remove({ origins: origins(domain) }).catch(() => false)
-      await local.clear()
-      await chrome.storage.session.clear()
       location.reload()
     })
   attempt(async () => {
@@ -66,7 +68,7 @@ if (token) {
             }
           } catch {
             box.checked = false
-            error.textContent = 'Grant site permission in Chrome to enable this domain.'
+            $('error').textContent = 'Grant site permission in Chrome to enable this domain.'
             return
           }
           sites[p.domain] = p._id

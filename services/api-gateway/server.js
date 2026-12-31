@@ -66,7 +66,8 @@ app.use('/api/v1', async (q, r) => {
     q.uid = user.id
     q.expiry = user.expires
   }
-  if (path === '/extension/usage' && !extension) fail(403, 'Extension token required')
+  if (!extension && /^\/extension\/(usage|targets)\/?$/.test(path))
+    fail(403, 'Extension token required')
   let target = [
     'POST /auth/logout',
     'PATCH /auth/profile',

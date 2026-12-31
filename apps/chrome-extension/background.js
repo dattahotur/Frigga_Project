@@ -12,6 +12,8 @@ function check(reset = false) {
       if (reset) await session.remove('visit')
       let { token, sites = {}, paused, queue = [], last = {}, history = [] } = await local.get(null)
       if (!token || paused) return
+      // A disconnect or relink can finish while a tab check or upload is pending.
+      const stillLinked = async () => (await local.get('token')).token === token
       let [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true })
       let host = tab?.url?.startsWith('https://')
         ? new URL(tab.url).hostname.replace(/^www\./, '')
@@ -33,6 +35,7 @@ function check(reset = false) {
             time: new Date().toISOString(),
           })
           last[plan] = now
+          if (!(await stillLinked())) return
           await local.set({ queue, last })
         }
       }
@@ -43,13 +46,15 @@ function check(reset = false) {
           try {
             await call(token, 'usage', 'POST', event)
             history = [{ site: event.domain, time: event.time }, ...history].slice(0, 5)
-            if ((await local.get('token')).token !== token) return
+            if (!(await stillLinked())) return
             await local.set({ history, sync: Date.now(), error: '' })
           } catch (e) {
+            if (!(await stillLinked())) return
             await local.set({ error: e.message })
             if (e.message !== 'Plan unavailable') break
           }
         }
+        if (!(await stillLinked())) return
         queue.shift()
         await local.set({ queue })
       }

@@ -1,55 +1,168 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><title>LeakLens</title
-  ><style>
-    body {
-      width: 300px;
-      padding: 18px;
-      color: #0f172a;
-      font: 14px/1.5 system-ui;
-    }
-    h2 {
-      display: flex;
-      gap: 9px;
-      margin: 0;
-    }
-    button,
-    input {
-      padding: 10px;
-      border-radius: 7px;
-      border: 1px solid #dde4ea;
-    }
-    button {
-      background: #047857;
-      color: white;
-      cursor: pointer;
-      margin: 6px 0;
-    }
-    label,
-    small {
-      display: block;
-      margin: 8px 0;
-    }
-    a {
-      color: #047857;
-    }
-    #error {
-      color: #be123c;
-    }
-  </style>
-  <h2><img src="lens.svg" width="27" alt="" />LeakLens</h2>
-  <p>Record foreground visits after 30 seconds on selected sites. Visits do not prove use.</p>
-  <div id="login">
-    <input id="key" type="password" placeholder="Private linking key" /><button id="connect">
-      Link
-    </button>
-  </div>
-  <div id="account" hidden>
-    <button id="pause"></button>
-    <div id="sites"></div>
-    <small id="recent"></small><button id="disconnect">Revoke and disconnect</button>
-  </div>
-  <p id="error"></p>
-  <a id="dashboard" target="_blank">Open dashboard ↗</a>
-  <script type="module" src="popup.js"></script>
+  <head>
+    <meta charset="utf-8" />
+    <title>LeakLens</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        width: 350px;
+        background: #f5f8f8;
+        color: #102426;
+        font:
+          14px/1.55 system-ui,
+          sans-serif;
+      }
+      header {
+        padding: 18px 21px;
+        background: #092e2c;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      h1 {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 21px;
+        letter-spacing: -0.8px;
+        margin: 0;
+      }
+      img {
+        filter: brightness(1.65);
+      }
+      header span {
+        color: #a1e8cf;
+        font-size: 12px;
+      }
+      main {
+        padding: 18px 20px;
+      }
+      p {
+        font-size: 13px;
+        color: #526570;
+        margin: 0 0 16px;
+      }
+      button,
+      input {
+        border: 1px solid #cedbd9;
+        border-radius: 8px;
+        color: inherit;
+        font: inherit;
+        padding: 9px 12px;
+        min-width: 0;
+      }
+      button {
+        cursor: pointer;
+        background: #007858;
+        color: white;
+        font-weight: 600;
+        border-color: transparent;
+      }
+      button:hover {
+        background: #00614b;
+      }
+      button:active {
+        transform: translateY(1px);
+      }
+      :focus-visible {
+        outline: 3px solid #1d4ed8;
+        outline-offset: 2px;
+      }
+      #login:not([hidden]) {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+      }
+      #login label {
+        grid-column: span 2;
+        font-weight: 600;
+      }
+      #account button {
+        width: 100%;
+      }
+      #sites {
+        margin: 14px 0;
+        color: #274343;
+      }
+      #sites label {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        background: white;
+        border: 1px solid #dee7e6;
+        border-radius: 8px;
+        margin: 6px 0;
+        padding: 11px;
+        cursor: pointer;
+        overflow-wrap: anywhere;
+      }
+      #sites input {
+        width: 17px;
+        height: 17px;
+        accent-color: #007858;
+        flex: none;
+      }
+      #recent {
+        display: block;
+        color: #526570;
+        margin-bottom: 12px;
+      }
+      #disconnect {
+        color: #a31b3c;
+        background: white;
+        border: 1px solid #e0d9db;
+      }
+      #disconnect:hover {
+        background: #fff1f3;
+      }
+      a {
+        display: block;
+        text-align: center;
+        color: #006951;
+        text-decoration: none;
+        font-weight: 600;
+        padding: 13px;
+        border-top: 1px solid #dce6e4;
+        background: white;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      #error {
+        color: #a31b3c;
+        margin: 10px 0 0;
+      }
+      #error:empty {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1><img src="lens.svg" width="26" alt="" />LeakLens</h1>
+      <span>Browser activity</span>
+    </header>
+    <main>
+      <p>Record visits after 30 seconds in a focused tab. A visit alone doesn’t confirm usage.</p>
+      <div id="login">
+        <label for="key">Private linking key</label
+        ><input id="key" type="password" placeholder="Paste your key" /><button id="connect">
+          Link
+        </button>
+      </div>
+      <div id="account" hidden>
+        <button id="pause"></button>
+        <div id="sites"></div>
+        <small id="recent"></small><button id="disconnect">Revoke and disconnect</button>
+      </div>
+      <p id="error" role="alert"></p>
+    </main>
+    <a id="dashboard" target="_blank">Open dashboard ↗</a>
+    <script type="module" src="popup.js"></script>
+  </body>
 </html>
