@@ -95,7 +95,7 @@ npm run build
 npm run e2e
 ```
 
-The [final local checks](AI_USAGE.md#final-automated-checks) passed 28 analytics cases, eight isolated security and extension cases, ESLint, the production build and a Chrome check of that bundle with mocked APIs. [Earlier testing](TESTING.md) covers integration, responsive screens, the extension fixture and Docker smoke checks. Native Chrome prompts, screen-reader checks and developer sign-off remain pending. Hosted CI and deployment have not been run.
+The full Vitest suite passed 54 cases (28 analytics, 8 security, 3 resilience and 15 API), ESLint passed, and the production build passed. [Earlier testing](TESTING.md) covers integration, responsive screens, the extension fixture and Docker smoke checks. The development MongoDB test harness uses mongodb-memory-server-core ^12.1.0 with a pinned MongoDB 7.0.24 server. Native Chrome prompts, screen-reader checks and developer sign-off remain pending. Hosted CI and deployment have not been run.
 
 ## AI-assisted development
 

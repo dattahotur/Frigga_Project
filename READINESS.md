@@ -8,7 +8,7 @@
 | Maintainability | Shared catalog and HTTP helpers, pure financial functions, formatted and linted code, API contract | Larger reports may benefit from additional component splitting |
 | Problem solving | Explicit usage uncertainty, IST boundaries, integer amounts, comparison of benefits, unique savings and renewal anchors | Missing observations and overlapping services require user judgment |
 | AI tool usage | Five CodeZero follow-ups recorded in AI_USAGE.md and README.md | Independent developer confirmation pending |
-| Functionality and testing | 28 analytics and date unit cases, 18 API/resilience cases, 14 Chrome cases and the extended worker fixture across runs | Native Chrome prompts, screen-reader review and sustained load |
+| Functionality and testing | 54 Vitest cases (28 analytics, 8 security, 3 resilience, 15 API), 9 Chrome cases and the extended worker fixture across runs | Native Chrome prompts, screen-reader review and sustained load |
 | Repository and documentation | [GitHub repository](https://github.com/dattahotur/Frigga_Project), README, 26 application screenshots, architecture, deployment instructions, tests and GitHub Actions | Verify hosted CI separately. No application deployment requested |
 | Independent understanding | Private INTERVIEW_PREP.md includes explanations, source map and 40 questions | Developer must verify and explain implementation personally |
 

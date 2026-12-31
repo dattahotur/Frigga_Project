@@ -1,10 +1,19 @@
 import { test, expect } from '@playwright/test'
 import { createRequire } from 'node:module'
 const axePath = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
+// These checks only read demo data. Reuse one session across isolated browser
+// contexts so fast CI runs stay below the real gateway's authentication limit.
+let demoCookies
 async function demo(p) {
-  await p.goto('/')
-  await p.getByText('Explore Live Demo').click()
+  if (demoCookies) {
+    await p.context().addCookies(demoCookies)
+    await p.goto('/app')
+  } else {
+    await p.goto('/')
+    await p.getByText('Explore Live Demo').click()
+  }
   await expect(p.locator('.demo')).toBeVisible()
+  demoCookies ??= await p.context().cookies()
 }
 test('WCAG A and AA automated page checks', async ({ page: p }) => {
   const failures = []

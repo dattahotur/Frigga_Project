@@ -62,7 +62,22 @@ test('charts, tooltips, score, notification menu and calendar controls', async (
   }
   await p.locator('.recharts-area-dot').first().hover({ force: true })
   await expect(p.locator('.recharts-tooltip-wrapper').first()).toBeVisible()
-  await p.locator('.recharts-pie-sector path').first().hover({ force: true })
+  // A sector's bounding-box center can be in the hole. Hover a painted point.
+  const ring = p.locator('.recharts-pie-sector path').first()
+  await ring.scrollIntoViewIfNeeded()
+  const point = await ring.evaluate((path) => {
+    const box = path.getBBox()
+    for (let y = box.y + 4; y < box.y + box.height; y += 4)
+      for (let x = box.x + 4; x < box.x + box.width; x += 4) {
+        const candidate = new DOMPoint(x, y)
+        if (path.isPointInFill(candidate)) {
+          const screen = candidate.matrixTransform(path.getScreenCTM())
+          return { x: screen.x, y: screen.y }
+        }
+      }
+    throw Error('No painted donut sector')
+  })
+  await p.mouse.move(point.x, point.y)
   await expect(p.locator('.donut .recharts-tooltip-wrapper')).toBeVisible()
   await click(p, 'How scoring works')
   await expect(p.locator('details p')).toBeVisible()
@@ -230,17 +245,22 @@ test('mobile form, same-day usage retry after lost response and pagination', asy
   await expect(p.locator('aside')).toBeHidden()
 })
 test('dashboard loading, error recovery and session loss', async ({ page: p }) => {
+  const { promise: pending, resolve: release } = Promise.withResolvers()
   await p.route(
     '**/analytics/dashboard',
     async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 750))
+      await pending
       await route.fulfill({ status: 503, json: { error: { message: 'Unavailable' } } })
     },
     { times: 1 },
   )
   await p.goto('/login')
   await click(p, 'Try live demo')
-  await expect(p.getByLabel('Loading dashboard')).toBeVisible()
+  try {
+    await expect(p.getByLabel('Loading dashboard')).toBeVisible()
+  } finally {
+    release()
+  }
   await click(p, 'Retry')
   await expect(p.locator('.demo')).toBeVisible()
   await p.context().clearCookies()

@@ -6,7 +6,7 @@ Local Windows development used Node 26.1.0 and npm 11.13.0. The Docker builds us
 | --- | --- |
 | npm dependency install | Completed after permitting registry access. Lockfile committed |
 | npm run lint | Passed, exit 0 |
-| npm test | 39 passed across two files, 24 unit and 15 integration |
+| npm test | 54 passed across four files (engine, security, resilience, api) |
 | npm run build | Passed. Vite emitted third-party directive and annotation warnings and a chunk-size advisory |
 | npm run e2e | Nine Chrome cases passed across the audit and focused reruns. See the execution breakdown below. |
 | node tests/extension.js | Passed with pre-granted fixture hosts, simulated permission error, offline retry and refresh deduplication |
