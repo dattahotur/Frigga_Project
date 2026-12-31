@@ -124,13 +124,36 @@
 
 ---
 
+
 ## 9. GitHub Actions CI status
 
 | Workflow | File | Trigger | Steps |
 |----------|------|---------|-------|
 | LeakLens | `.github/workflows/ci.yml` | push, pull_request | checkout → node 24 → npm ci → lint → test → build → playwright install chromium → e2e |
 
-**Cannot verify hosted run from this sandbox** (no network to GitHub). Push will trigger CI; monitor at https://github.com/dattahotur/Frigga_Project/actions
+### Verified CI results
+
+| Check | Status |
+|-------|--------|
+| Dependency installation | Passed |
+| ESLint | Passed |
+| Vitest test suite | Passed |
+| Production build | Passed |
+| Playwright browser tests | Passed |
+| Overall GitHub Actions workflow | Passed |
+
+- **Workflow:** LeakLens #2
+- **Verified commit:** `fb14698`
+- **Branch:** `main`
+- **Status:** Completed successfully
+- **Date:** 31 December 2026
+- **Evidence:** [Successful GitHub Actions run](https://github.com/dattahotur/Frigga_Project/actions/runs/52896065911)
+
+The GitHub Actions workflow completed successfully following the final QA improvements. This provides hosted CI verification for the tested commit.
+
+Native Chrome permission prompts, manual screen-reader verification and other outstanding manual checks remain separate from automated CI verification.
+
+Cloud deployment is optional and has not been performed.
 
 ---
 

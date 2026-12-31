@@ -95,7 +95,15 @@ npm run build
 npm run e2e
 ```
 
-The full Vitest suite passed 54 cases (28 analytics, 8 security, 3 resilience and 15 API), ESLint passed, and the production build passed. [Earlier testing](TESTING.md) covers integration, responsive screens, the extension fixture and Docker smoke checks. The development MongoDB test harness uses mongodb-memory-server-core ^12.1.0 with a pinned MongoDB 7.0.24 server. Native Chrome prompts, screen-reader checks and developer sign-off remain pending. Hosted CI and deployment have not been run.
+
+The full Vitest suite passed 54 cases (28 analytics, 8 security, 3 resilience and 15 API), ESLint passed, and the production build passed. [Earlier testing](TESTING.md) covers integration, responsive screens, the extension fixture and Docker smoke checks.
+
+The development MongoDB test harness uses `mongodb-memory-server-core` ^12.1.0 with a pinned MongoDB 7.0.24 server.
+
+[GitHub Actions CI](https://github.com/dattahotur/Frigga_Project/actions/runs/52896065911) completed successfully for commit `fb14698`, providing hosted verification of the automated quality checks and browser regression suite.
+
+Native Chrome permission prompts, manual screen-reader checks and developer sign-off remain pending. Cloud deployment is optional under the assessment requirements and has not been performed.
+
 
 ## AI-assisted development
 
