@@ -7,3 +7,5 @@ playwright-report
 *.log
 INTERVIEW_PREP.md
 review.png
+.code0-evidence/
+.vscode/settings.json
