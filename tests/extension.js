@@ -49,10 +49,12 @@ try {
     'chrome.storage.local.set({boot: crypto.randomUUID()})\n' +
       (await readFile(background, 'utf8')),
   )
+  let config = path.join(dir, 'config.js')
+  await writeFile(config, (await readFile(config, 'utf8')).replace('localhost:4000', 'localhost:5600'))
   let client = path.join(dir, 'client.js')
   await writeFile(
     client,
-    (await readFile(client, 'utf8')).replace('localhost:4000', 'localhost:5600').replace(
+    (await readFile(client, 'utf8')).replace(
       'let r = await fetch',
       `if (path === 'usage' && !(await chrome.storage.local.get('online')).online) {
         await chrome.storage.local.set({failedOnce: body.eventId})

@@ -452,8 +452,17 @@ export function Extension({ user, run, busy }) {
         <li>
           <b>Load the extension</b>
           <p>
-            Open chrome://extensions, enable Developer mode and load{' '}
-            <code>apps/chrome-extension</code> unpacked.
+            {location.hostname === 'leaklens-dattahotur.vercel.app' ? (
+              <>
+                Run <code>npm run extension:live</code> in the repo. In Chrome Developer mode,
+                load <code>dist/chrome-extension</code> unpacked.
+              </>
+            ) : (
+              <>
+                Open chrome://extensions, enable Developer mode and load{' '}
+                <code>apps/chrome-extension</code> unpacked.
+              </>
+            )}
           </p>
         </li>
         <li>

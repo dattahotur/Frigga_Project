@@ -17,6 +17,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "build": "vite build apps/web",
+    "extension:live": "node scripts/extension-live.js",
     "e2e": "playwright test",
     "setup": "node scripts/setup.js"
   },

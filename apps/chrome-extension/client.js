@@ -1,5 +1,5 @@
-export const home = 'http://localhost:5173'
-export const endpoint = 'http://localhost:4000/api/v1/extension/'
+import { endpoint } from './config.js'
+export { home, endpoint } from './config.js'
 export async function call(token, path, method = 'GET', body) {
   let r = await fetch(endpoint + path, {
     method,
