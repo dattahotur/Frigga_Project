@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: leaklens-api-dattahotur
+    runtime: node
+    region: singapore
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --omit=dev
+    startCommand: node scripts/render.js
+    healthCheckPath: /ready
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: WEB_ORIGIN
+        value: https://leaklens-dattahotur.vercel.app
+      - key: INTERNAL_KEY
+        generateValue: true
+      - key: JWT_SECRET
+        generateValue: true
+      - key: AUTH_MONGO_URI
+        sync: false
+      - key: SUB_MONGO_URI
+        sync: false

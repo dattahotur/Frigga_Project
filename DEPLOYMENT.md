@@ -30,4 +30,10 @@ For Compose use docker compose up --build after setup. MongoDB uses the records 
 4. The local nginx proxy strips X-Forwarded-For because the gateway also accepts direct connections. Proxied clients share a rate limit. For a multi-user host, restrict gateway ingress to trusted proxies before configuring client IP forwarding and TRUST_PROXY together. Terminate TLS upstream. Adjust extension URLs per the [extension README](apps/chrome-extension/README.md).
 5. Smoke-test with a new test account, two isolated demos and one explicit permission grant. Configure alerts, data retention, database backups, error reporting and budgets. Private services, always-on compute, storage, network transfer, custom domains and backups can cost money. Free tiers may sleep or limit private networking.
 
-No external deployment or publication was performed. Review repository contents with git status and git ls-files, confirm .env and .data are absent, check screenshots and author details, run the checks in TESTING.md, then create and push to the intended remote only after authorization. Keep private interview notes local.
+## Free assessment deployment
+
+Create a Render Blueprint from main using render.yaml. It runs four Node processes on one free Singapore instance. They share resources and restart together. Only the gateway binds externally. Idle instances can sleep. Automatic deploys are off.
+
+Use separate Atlas Free database users with readWrite on leaklens_auth and leaklens_subscriptions respectively. Enter their full driver connection strings privately in Render as AUTH_MONGO_URI and SUB_MONGO_URI. Allow the service's outbound ranges in Atlas and retry deployment if initial startup preceded network access. Render generates both keys. Check /ready for HTTP 200 before routing traffic.
+
+Use the Vercel setup above and match WEB_ORIGIN to the actual production alias. Keep database credentials out of the frontend and Git. This configuration leaves the local Compose setup unchanged.
