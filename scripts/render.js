@@ -14,8 +14,9 @@ function stop(code) {
   for (const child of children) child.kill('SIGTERM')
 }
 function start(name, settings) {
-  const child = spawn(process.execPath, ['services/' + name + '/server.js'], {
-    env: { NODE_ENV: 'production', INTERNAL_KEY, ...settings },
+  const args = ['--import', './scripts/render-errors.js', 'services/' + name + '/server.js']
+  const child = spawn(process.execPath, args, {
+    env: { NODE_ENV: 'production', INTERNAL_KEY, SERVICE_NAME: name, ...settings },
     stdio: ['ignore', 'inherit', 'ignore'],
   })
   children.push(child)
