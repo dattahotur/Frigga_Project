@@ -1,5 +1,9 @@
 # LeakLens
 
+**[Open LeakLens](https://leaklens-dattahotur.vercel.app)** · [Chrome extension](apps/chrome-extension/README.md) · [API readiness](https://leaklens-api-dattahotur.onrender.com/ready)
+
+Choose **Explore Live Demo** to try the app without signing up. The first request can take a minute while the free Render service wakes up.
+
 LeakLens is an intelligent subscription waste detection platform that identifies unused subscriptions, overlapping services and potential savings. It features usage tracking, financial analytics, renewal alerts and a savings simulator. Built with MERN, microservices, Docker and CodeZero.
 
 Know what you pay. Discover what you waste.
@@ -12,17 +16,37 @@ A statement shows what you paid. LeakLens adds usage evidence, benefit compariso
 
 ## Explore in two minutes
 
-1. Open the local site and choose **Explore Live Demo**. The gateway creates a private two-hour workspace with sample plans and relative dates. No registration is required.
+1. Open the [live site](https://leaklens-dattahotur.vercel.app) or run locally and choose **Explore Live Demo**. The gateway creates a private two-hour workspace with sample plans and relative dates.
 2. Open **Leak Detector**. Compare Netflix and Amazon Prime, including benefits that would be lost. Inspect the monthly equivalent of a yearly charge.
 3. In **Savings Simulator**, select recommended plans, deselect one and move the horizon to ten years. No external account changes occur.
 4. Record a use in **My Subscriptions**. Review **Usage Analytics** and the new cost per use. Set a budget in **Settings**. Open **Renewal Calendar** to review possible trial charges.
 5. Reset the demo or sign out. For Chrome tracking, create a personal account and follow the [extension instructions](apps/chrome-extension/README.md).
 
+## Product tour
+
 | Subscription management | Savings simulator |
 | --- | --- |
 | ![Plans](docs/screenshots/subscriptions.png) | ![Simulation](docs/screenshots/simulator.png) |
 
-More screenshots include [landing](docs/screenshots/landing.png), [registration](docs/screenshots/authentication.png), [leaks](docs/screenshots/leaks.png), [calendar](docs/screenshots/calendar.png), [mobile](docs/screenshots/mobile-dashboard.png) and the [extension fixture](docs/screenshots/extension.png).
+| Leak Detector | Usage Analytics |
+| --- | --- |
+| ![Potential savings and overlapping benefits](docs/screenshots/live-leaks.png) | ![Browser visits, manual usage and cost per use](docs/screenshots/live-usage.png) |
+
+| Renewal Calendar | Chrome setup |
+| --- | --- |
+| ![Upcoming renewals and trial dates](docs/screenshots/live-calendar.png) | ![Chrome setup in the demo workspace](docs/screenshots/live-extension.png) |
+
+[Landing page](docs/screenshots/landing.png) · [Registration](docs/screenshots/authentication.png) · [Mobile dashboard](docs/screenshots/mobile-dashboard.png) · [Extension popup fixture](docs/screenshots/extension.png)
+
+## Chrome extension for the live app
+
+1. From the repository root with Node installed, run `npm run extension:live`.
+2. In `chrome://extensions`, enable Developer mode, click **Load unpacked** and select `dist/chrome-extension`. Look for **LeakLens Live**.
+3. Sign in to a personal account on the [live app](https://leaklens-dattahotur.vercel.app). Add a supported plan, open **Browser Extension** and generate a linking key. Paste it into the popup and allow only the sites you want to track.
+
+Demo workspaces cannot generate keys. For localhost, load `apps/chrome-extension` instead. See [setup, privacy and verification](apps/chrome-extension/README.md).
+
+**Live verification.** The unmodified popup linked to a test account and revoked its key. A disposable Chromium profile with a pre-granted fixture domain recorded one browser visit through the live API. Reloading the fixture during the cooldown kept the count at one. The native Chrome permission dialog still needs manual verification.
 
 ## Run locally
 
@@ -102,7 +126,7 @@ The development MongoDB test harness uses `mongodb-memory-server-core` ^12.1.0 w
 
 [GitHub Actions CI](https://github.com/dattahotur/Frigga_Project/actions/runs/52896065911) completed successfully for commit `fb14698`, providing hosted verification of the automated quality checks and browser regression suite.
 
-Native Chrome permission prompts, manual screen-reader checks and developer sign-off remain pending. Cloud deployment is optional under the assessment requirements and has not been performed.
+The [deployed app](https://leaklens-dattahotur.vercel.app) uses Vercel for the frontend, Render for the gateway and three services, and MongoDB Atlas for persistence. Native Chrome permission prompts, manual screen-reader checks and developer sign-off remain pending.
 
 
 ## AI-assisted development
@@ -121,7 +145,7 @@ Codex assisted with service boundaries and schemas, gateway and authentication, 
 
 ## Security, limits and next work
 
-HTTP-only cookies, versioned sessions, input schemas, scoped queries and restricted host permissions protect the main flows. Only use payment labels. Never enter payment credentials in notes. Visits cannot establish actual use or detect activity on other devices. Current reporting uses INR and IST. No banking connection, automatic provider cancellation, verified payment history or public deployment is included. Next improvements include reversible dismissals, daily rollups, per-account time zones and broader accessibility testing.
+HTTP-only cookies, versioned sessions, input schemas, scoped queries and restricted host permissions protect the main flows. Only use payment labels. Never enter payment credentials in notes. Visits cannot establish actual use or detect activity on other devices. Current reporting uses INR and IST. No banking connection, automatic provider cancellation or verified payment history is included. Next improvements include reversible dismissals, daily rollups, per-account time zones and broader accessibility testing.
 
 ## Author
 
