@@ -422,7 +422,7 @@ export function Calendar({ d }) {
                 onClick={() => set(day)}
               >
                 {i + 1}
-                {!!plans.length && <small>{plans.length} due</small>}
+                {!!plans.length && <small> {plans.length} due</small>}
               </button>
             )
           })}

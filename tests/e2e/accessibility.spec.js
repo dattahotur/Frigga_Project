@@ -55,6 +55,12 @@ test('WCAG A and AA automated page checks', async ({ page: p }) => {
   for (let slug of ['plans', 'usage', 'simulate', 'leaks', 'calendar', 'extension', 'settings']) {
     await p.locator('aside a[href="/app/' + slug + '"]').click()
     await expect(p.locator('main section').first()).toBeVisible()
+    if (slug === 'calendar') {
+      // At month end all upcoming demo renewals can fall in the next month.
+      const due = p.locator('.calendar button.has').first()
+      if (!(await due.count())) await p.getByRole('button', { name: 'Next', exact: true }).click()
+      await expect(due).toHaveText(/^\d+ \d+ due$/)
+    }
     await audit(slug)
   }
   await p.setViewportSize({ width: 390, height: 850 })
